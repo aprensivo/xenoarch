@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XENOARCH DISPATCH — SITE 7-DELTA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ── VARIABLES ────────────────────────────────────── */
+    :root {
+      --bg:       #F2EDE4;
+      --ink:      #0A0A0A;
+      --yellow:   #FFD700;
+      --red:      #FF3B00;
+      --green:    #00FF88;
+      --border:   3px solid #0A0A0A;
+      --shadow:   6px 6px 0 #0A0A0A;
+      --shadow-lg:10px 10px 0 #0A0A0A;
+    }
+
+    /* ── RESET & BASE ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ───────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ── SCAN LINES ──────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.03) 3px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* ── TYPOGRAPHY ──────────────────────────────────── */
+    h1, h2, h3, .display { font-family: 'Bebas Neue', sans-serif; }
+
+    .display-xl {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 14vw, 180px);
+      line-height: 0.88;
+      letter-spacing: -2px;
+    }
+
+    /* ── GLITCH ANIMATION ────────────────────────────── */
+    @keyframes glitch-1 {
+      0%, 94%, 100% { clip-path: none; transform: none; }
+      95% { clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%); transform: translate(-4px, 2px); color: var(--red); }
+      97% { clip-path: polygon(0 55%, 100% 55%, 100% 75%, 0 75%); transform: translate(4px, -2px); color: var(--green); }
+      99% { clip-path: polygon(0 10%, 100% 10%, 100% 30%, 0 30%); transform: translate(-2px, 0); color: var(--yellow); }
+    }
+
+    @keyframes glitch-bg {
+      0%, 94%, 100% { background: var(--yellow); }
+      95% { background: var(--red); }
+      97% { background: var(--green); }
+    }
+
+    @keyframes scan-beam {
+      0% { top: -8px; opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: calc(100% + 8px); opacity: 0; }
+    }
+
+    @keyframes typewriter {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink-cursor {
+      0%, 100% { border-right-color: var(--green); }
+      50% { border-right-color: transparent; }
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { border-color: var(--ink); }
+      50% { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      92% { opacity: 1; }
+      93% { opacity: 0.2; }
+      94% { opacity: 1; }
+      96% { opacity: 0.4; }
+      97% { opacity: 1; }
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @keyframes data-reveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── TICKER ──────────────────────────────────────── */
+    .ticker-wrap {
+      background: var(--ink);
+      color: var(--yellow);
+      border-bottom: var(--border);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 8px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .ticker-inner {
+      display: inline-block;
+      animation: marquee 28s linear infinite;
+    }
+
+    .ticker-inner span {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      margin: 0 48px;
+    }
+
+    .ticker-inner span::before {
+      content: '◆ ';
+      color: var(--red);
+    }
+
+    /* ── HEADER ──────────────────────────────────────── */
+    .site-header {
+      border-bottom: var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: 16px 32px;
+    }
+
+    .site-header .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 4px;
+    }
+
+    .site-header .logo em {
+      color: var(--red);
+      font-style: normal;
+    }
+
+    .header-meta {
+      text-align: right;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .header-meta .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: flicker 3s ease-in-out infinite;
+    }
+
+    /* ── HERO ─────────────────────────────────────────── */
+    .hero {
+      padding: 48px 32px 0;
+      border-bottom: var(--border);
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 0;
+      min-height: 520px;
+    }
+
+    .hero-left {
+      padding-right: 40px;
+      border-right: var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-bottom: 40px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--red);
+      color: var(--bg);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      padding: 5px 14px;
+      margin-bottom: 24px;
+      font-weight: 700;
+    }
+
+    .hero-title {
+      animation: glitch-1 8s ease-in-out infinite;
+    }
+
+    .hero-title .accent {
+      color: var(--red);
+      -webkit-text-stroke: 0;
+    }
+
+    .hero-subline {
+      margin-top: 24px;
+      font-size: 13px;
+      max-width: 560px;
+      border-left: 4px solid var(--yellow);
+      padding-left: 16px;
+    }
+
+    .hero-coords {
+      display: flex;
+      gap: 32px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: var(--border);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+
+    .coord-item label {
+      display: block;
+      color: #666;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .coord-item .val {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .hero-right {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero-classification {
+      background: var(--ink);
+      color: var(--yellow);
+      padding: 20px;
+      border: var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-classification h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #333;
+    }
+
+    .class-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      padding: 4px 0;
+      border-bottom: 1px solid #222;
+    }
+
+    .class-row .val { color: var(--green); }
+
+    .threat-bar {
+      margin-top: 16px;
+    }
+
+    .threat-bar label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #999;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .threat-track {
+      height: 16px;
+      background: #1a1a1a;
+      border: 1px solid #444;
+      position: relative;
+    }
+
+    .threat-fill {
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--red) 0px,
+        var(--red) 10px,
+        #8B1A00 10px,
+        #8B1A00 14px
+      );
+      width: 68%;
+      animation: flicker 4s ease-in-out infinite;
+    }
+
+    /* ── TICKER SECTION DIVIDER ──────────────────────── */
+    .section-bar {
+      background: var(--yellow);
+      border-top: var(--border);
+      border-bottom: var(--border);
+      padding: 10px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      animation: glitch-bg 12s ease-in-out infinite;
+    }
+
+    .section-bar h2 {
+      font-size: 20px;
+      letter-spacing: 3px;
+    }
+
+    .section-bar .bar-line {
+      flex: 1;
+      height: 2px;
+      background: var(--ink);
+    }
+
+    .section-bar .bar-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── ARTIFACTS GRID ──────────────────────────────── */
+    .artifacts {
+      padding: 40px 32px;
+      border-bottom: var(--border);
+    }
+
+    .artifacts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: var(--border);
+      box-shadow: var(--shadow-lg);
+      margin-top: 32px;
+    }
+
+    .artifact-card {
+      border-right: var(--border);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .artifact-card:last-child { border-right: none; }
+
+    .artifact-card:hover { background: rgba(255, 215, 0, 0.06); }
+
+    .artifact-visual {
+      height: 220px;
+      background: var(--ink);
+      border-bottom: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Scan beam */
+    .artifact-card:hover .scan-beam {
+      animation: scan-beam 1.4s ease-in-out forwards;
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      box-shadow: 0 0 20px 6px rgba(0,255,136,0.5);
+      top: -8px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* SVG artifact icons */
+    .artifact-svg {
+      width: 120px;
+      height: 120px;
+      opacity: 0.85;
+    }
+
+    .artifact-info {
+      padding: 20px;
+    }
+
+    .artifact-id {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .artifact-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+
+    .artifact-desc {
+      font-size: 12px;
+      color: #444;
+      margin-bottom: 16px;
+    }
+
+    .artifact-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      padding: 3px 8px;
+      border: 1.5px solid var(--ink);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .tag.red   { background: var(--red);    color: #fff; border-color: var(--red); }
+    .tag.green { background: var(--green);  color: var(--ink); }
+    .tag.yellow{ background: var(--yellow); color: var(--ink); }
+
+    .artifact-data {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1.5px dashed #ccc;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .artifact-data dt { color: #777; }
+    .artifact-data dd { font-weight: 700; color: var(--ink); }
+
+    /* Hover reveal data */
+    .artifact-card .scan-reveal {
+      display: none;
+    }
+
+    .artifact-card:hover .scan-reveal {
+      display: block;
+      animation: data-reveal 0.4s ease forwards;
+    }
+
+    /* ── SITE MAP ────────────────────────────────────── */
+    .site-map-section {
+      padding: 40px 32px;
+      border-bottom: var(--border);
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 0;
+    }
+
+    .site-map-left {
+      padding-right: 40px;
+      border-right: var(--border);
+    }
+
+    .map-container {
+      margin-top: 24px;
+      border: var(--border);
+      box-shadow: var(--shadow-lg);
+      background: var(--ink);
+      padding: 24px;
+      position: relative;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(6, 48px);
+      gap: 3px;
+    }
+
+    .map-cell {
+      border: 1px solid #2a2a2a;
+      transition: background 0.2s;
+      position: relative;
+    }
+
+    .map-cell.excavated   { background: #1a3a2a; border-color: #00FF88; }
+    .map-cell.active      { background: #2a2000; border-color: #FFD700; animation: pulse-border 2s ease infinite; }
+    .map-cell.anomaly     { background: #3a0a00; border-color: #FF3B00; animation: flicker 1.5s ease infinite; }
+    .map-cell.unexplored  { background: #111; }
+    .map-cell.structure   { background: #1a1a3a; border-color: #6666ff; }
+
+    .map-cell::after {
+      content: attr(data-label);
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 8px;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .map-legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #ccc;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border: 1px solid currentColor;
+    }
+
+    .site-map-right {
+      padding: 0 0 0 40px;
+    }
+
+    .field-notes {
+      margin-top: 24px;
+    }
+
+    .note-entry {
+      border: var(--border);
+      padding: 16px;
+      margin-bottom: 0;
+      border-bottom: none;
+      font-size: 12px;
+    }
+
+    .note-entry:last-child { border-bottom: var(--border); }
+
+    .note-date {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--red);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    /* ── TRANSMISSION LOG ────────────────────────────── */
+    .transmission {
+      padding: 40px 32px;
+      border-bottom: var(--border);
+      background: var(--ink);
+      color: var(--green);
+    }
+
+    .transmission h2 {
+      font-size: 28px;
+      letter-spacing: 3px;
+      border-bottom: 1px solid #333;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .transmission h2 .tx-label {
+      color: #555;
+      font-size: 14px;
+      margin-right: 12px;
+    }
+
+    .tx-log {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      line-height: 2;
+      max-width: 860px;
+    }
+
+    .tx-line {
+      display: flex;
+      gap: 24px;
+    }
+
+    .tx-time {
+      color: #555;
+      min-width: 90px;
+      flex-shrink: 0;
+    }
+
+    .tx-msg { color: var(--green); }
+    .tx-msg.warn { color: var(--yellow); }
+    .tx-msg.alert { color: var(--red); animation: flicker 2s ease infinite; }
+    .tx-msg.sys { color: #666; font-style: italic; }
+
+    /* Typewriter on last entry */
+    .tx-typewriter {
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 2px solid var(--green);
+      width: 0;
+      animation: typewriter 3s steps(60) 1s forwards, blink-cursor 0.8s step-end infinite;
+    }
+
+    /* ── TEAM ROSTER ─────────────────────────────────── */
+    .roster {
+      padding: 40px 32px;
+      border-bottom: var(--border);
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border: var(--border);
+      box-shadow: var(--shadow);
+      margin-top: 24px;
+    }
+
+    .roster-member {
+      padding: 24px 20px;
+      border-right: var(--border);
+    }
+
+    .roster-member:last-child { border-right: none; }
+
+    .member-avatar {
+      width: 64px;
+      height: 64px;
+      background: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-size: 24px;
+    }
+
+    .member-id {
+      font-size: 10px;
+      color: var(--red);
+      letter-spacing: 0.2em;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .member-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .member-role {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 12px;
+    }
+
+    .member-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .member-status .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.online  { background: var(--green); animation: flicker 3s ease infinite; }
+    .dot.away    { background: var(--yellow); }
+    .dot.offline { background: var(--red); }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: #555;
+      padding: 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    footer .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      color: var(--yellow);
+      letter-spacing: 3px;
+    }
+
+    footer .footer-right { text-align: right; }
+    footer a { color: var(--green); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <!-- LIVE TICKER -->
+  <div class="ticker-wrap" aria-label="Live updates">
+    <div class="ticker-inner" id="ticker">
+      <span>SITE 7-DELTA OPERATIONAL — SOL 2847.3</span>
+      <span>ARTIFACT XA-019 UNDER ACTIVE ANALYSIS</span>
+      <span>SUBSURFACE RESONANCE DETECTED — QUADRANT C4</span>
+      <span>DR. YEVGENIA SOLARIS — STATUS: FIELD ACTIVE</span>
+      <span>QUANTUM DISPLACEMENT INDEX: 0.883 ± 0.04</span>
+      <span>NEXT EXCAVATION WINDOW — 14:00 ZULU</span>
+      <span>WARNING: TEMPORAL ECHO INTERFERENCE IN SECTORS B2–B4</span>
+      <span>XENOLITH SAMPLE BATCH 7 — DISPATCHED TO LAB-PRIME</span>
+      <!-- duplicate for seamless loop -->
+      <span>SITE 7-DELTA OPERATIONAL — SOL 2847.3</span>
+      <span>ARTIFACT XA-019 UNDER ACTIVE ANALYSIS</span>
+      <span>SUBSURFACE RESONANCE DETECTED — QUADRANT C4</span>
+      <span>DR. YEVGENIA SOLARIS — STATUS: FIELD ACTIVE</span>
+      <span>QUANTUM DISPLACEMENT INDEX: 0.883 ± 0.04</span>
+      <span>NEXT EXCAVATION WINDOW — 14:00 ZULU</span>
+      <span>WARNING: TEMPORAL ECHO INTERFERENCE IN SECTORS B2–B4</span>
+      <span>XENOLITH SAMPLE BATCH 7 — DISPATCHED TO LAB-PRIME</span>
+    </div>
+  </div>
+
+  <!-- SITE HEADER -->
+  <header class="site-header">
+    <div class="logo">XENOARCH<em>:</em>DISPATCH</div>
+    <div class="header-meta">
+      <div><span class="status-dot"></span>SECURE CHANNEL ACTIVE</div>
+      <div>EXPEDITION LOG — SEASON IV</div>
+      <div>CLEARANCE: OMEGA-7</div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <div>
+        <div class="hero-kicker">
+          ▶ LIVE DISPATCH &nbsp;|&nbsp; SOL 2847
+        </div>
+        <h1 class="display-xl hero-title">
+          RUINS OF<br><span class="accent">KETH-RA</span><br>CONFIRMED
+        </h1>
+        <p class="hero-subline">
+          Subsurface penetrating radar has confirmed an 11-chamber structure predating any known civilization on record by approximately 340,000 years. Non-terrestrial construction signatures detected.
+        </p>
+      </div>
+      <div class="hero-coords">
+        <div class="coord-item">
+          <label>Coordinates</label>
+          <div class="val">31°47′N / 35°14′E</div>
+        </div>
+        <div class="coord-item">
+          <label>Depth</label>
+          <div class="val">−42.7m</div>
+        </div>
+        <div class="coord-item">
+          <label>Site Age (est.)</label>
+          <div class="val">342,000 ± 8,000 BP</div>
+        </div>
+        <div class="coord-item">
+          <label>Threat Level</label>
+          <div class="val" style="color: var(--red)">ORANGE</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-classification">
+        <h3>MISSION CLASSIFICATION</h3>
+        <div class="class-row"><span>DESIGNATION</span><span class="val">SITE 7-DELTA</span></div>
+        <div class="class-row"><span>AUTHORITY</span><span class="val">XENOARCH COUNCIL</span></div>
+        <div class="class-row"><span>CLASSIFICATION</span><span class="val">OMEGA-RESTRICTED</span></div>
+        <div class="class-row"><span>TEAM SIZE</span><span class="val">4 ACTIVE / 1 MISSING</span></div>
+        <div class="class-row"><span>ARTIFACTS LOGGED</span><span class="val">23 of est. 80+</span></div>
+        <div class="class-row"><span>EXCAVATION PHASE</span><span class="val">III — CRITICAL</span></div>
+        <div class="threat-bar">
+          <label>Anomaly Threat Index</label>
+          <div class="threat-track">
+            <div class="threat-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: ARTIFACTS -->
+  <div class="section-bar">
+    <h2>ARTIFACT CATALOG</h2>
+    <div class="bar-line"></div>
+    <span class="bar-num">23 LOGGED ITEMS // HOVER TO SCAN</span>
+  </div>
+
+  <section class="artifacts">
+    <div class="artifacts-grid">
+
+      <!-- Artifact 1 -->
+      <div class="artifact-card">
+        <div class="artifact-visual">
+          <div class="scan-beam"></div>
+          <svg class="artifact-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="60,8 112,90 8,90" stroke="#FFD700" stroke-width="2.5" fill="none"/>
+            <polygon points="60,28 92,80 28,80" stroke="#FF3B00" stroke-width="1.5" fill="none"/>
+            <circle cx="60" cy="60" r="10" fill="#FFD700" opacity="0.7"/>
+            <line x1="60" y1="8" x2="60" y2="112" stroke="#00FF88" stroke-width="0.8" stroke-dasharray="3,5"/>
+            <line x1="8" y1="90" x2="112" y2="90" stroke="#00FF88" stroke-width="0.8" stroke-dasharray="3,5"/>
+            <text x="50" y="105" fill="#555" font-family="monospace" font-size="8">XA-017</text>
+          </svg>
+        </div>
+        <div class="artifact-info">
+          <div class="artifact-id">CATALOG // XA-017</div>
+          <div class="artifact-name">RESONANCE PRISM</div>
+          <div class="artifact-desc">Tetrahedral crystalline structure emitting low-frequency harmonics. Interior lattice self-repairs under observation.</div>
+          <div class="artifact-tags">
+            <span class="tag red">ACTIVE</span>
+            <span class="tag yellow">PHASE-III</span>
+          </div>
+          <dl class="artifact-data">
+            <dt>Material</dt><dd>Unknown alloy</dd>
+            <dt>Age</dt><dd>312,000 BP</dd>
+            <dt>Size</dt><dd>18 × 18 × 21 cm</dd>
+            <dt>Mass</dt><dd>4.7 kg</dd>
+          </dl>
+          <div class="scan-reveal" style="margin-top:12px;padding:10px;background:#0A0A0A;color:#00FF88;font-size:11px;">
+            ▶ SCAN COMPLETE<br>
+            ENERGY SIGNATURE: UNKNOWN<br>
+            ORIGIN VECTOR: DEEP SPACE (NGC 4889)<br>
+            HAZARD: TEMPORAL DISTORTION FIELD
+          </div>
+        </div>
+      </div>
+
+      <!-- Artifact 2 -->
+      <div class="artifact-card">
+        <div class="artifact-visual">
+          <div class="scan-beam"></div>
+          <svg class="artifact-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="44" stroke="#00FF88" stroke-width="2"/>
+            <circle cx="60" cy="60" r="30" stroke="#FFD700" stroke-width="1.5" stroke-dasharray="8,4"/>
+            <circle cx="60" cy="60" r="14" fill="#00FF88" opacity="0.2"/>
+            <path d="M60 16 L60 104 M16 60 L104 60" stroke="#FF3B00" stroke-width="1" stroke-dasharray="4,6"/>
+            <path d="M28 28 L92 92 M92 28 L28 92" stroke="#FF3B00" stroke-width="0.6" stroke-dasharray="3,8"/>
+            <text x="50" y="105" fill="#555" font-family="monospace" font-size="8">XA-019</text>
+          </svg>
+        </div>
+        <div class="artifact-info">
+          <div class="artifact-id">CATALOG // XA-019</div>
+          <div class="artifact-name">NAVIGATOR DISC</div>
+          <div class="artifact-desc">Flat disc with precision-etched coordinate markings referencing no known stellar cartography. Rotates under magnetic influence.</div>
+          <div class="artifact-tags">
+            <span class="tag red">ACTIVE</span>
+            <span class="tag green">PRIORITY-1</span>
+          </div>
+          <dl class="artifact-data">
+            <dt>Material</dt><dd>Xenolithic basalt</dd>
+            <dt>Age</dt><dd>341,000 BP</dd>
+            <dt>Size</dt><dd>Ø 34 cm</dd>
+            <dt>Mass</dt><dd>9.1 kg</dd>
+          </dl>
+          <div class="scan-reveal" style="margin-top:12px;padding:10px;background:#0A0A0A;color:#00FF88;font-size:11px;">
+            ▶ SCAN COMPLETE<br>
+            STELLAR REFERENCE: UNKNOWN EPOCH<br>
+            ROTATION AXIS: MAGNETIC NORTH +0.04°<br>
+            HAZARD: RADIATION CLASS B
+          </div>
+        </div>
+      </div>
+
+      <!-- Artifact 3 -->
+      <div class="artifact-card" style="border-right:none">
+        <div class="artifact-visual">
+          <div class="scan-beam"></div>
+          <svg class="artifact-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="20" width="80" height="80" stroke="#FF3B00" stroke-width="2"/>
+            <rect x="35" y="35" width="50" height="50" stroke="#FFD700" stroke-width="1.5" transform="rotate(45 60 60)"/>
+            <rect x="50" y="50" width="20" height="20" fill="#FF3B00" opacity="0.6"/>
+            <line x1="20" y1="20" x2="100" y2="100" stroke="#00FF88" stroke-width="0.8"/>
+            <line x1="100" y1="20" x2="20" y2="100" stroke="#00FF88" stroke-width="0.8"/>
+            <text x="50" y="112" fill="#555" font-family="monospace" font-size="8">XA-023</text>
+          </svg>
+        </div>
+        <div class="artifact-info">
+          <div class="artifact-id">CATALOG // XA-023</div>
+          <div class="artifact-name">MEMORY CUBE</div>
+          <div class="artifact-desc">Nested cubic structure. Interior chambers contain a microscopically etched codex — 14 billion distinct characters in an undeciphered script.</div>
+          <div class="artifact-tags">
+            <span class="tag yellow">DECODING</span>
+          </div>
+          <dl class="artifact-data">
+            <dt>Material</dt><dd>Dense ceramic</dd>
+            <dt>Age</dt><dd>298,000 BP</dd>
+            <dt>Size</dt><dd>12 × 12 × 12 cm</dd>
+            <dt>Mass</dt><dd>2.3 kg</dd>
+          </dl>
+          <div class="scan-reveal" style="margin-top:12px;padding:10px;background:#0A0A0A;color:#00FF88;font-size:11px;">
+            ▶ SCAN COMPLETE<br>
+            CODEX CHARS: 14,000,000,000<br>
+            LANGUAGE CLASS: UNCLASSIFIED<br>
+            HAZARD: COGNITIVE IMPRINT RISK
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION: SITE MAP -->
+  <div class="section-bar">
+    <h2>EXCAVATION MAP</h2>
+    <div class="bar-line"></div>
+    <span class="bar-num">SECTOR GRID // 8×6</span>
+  </div>
+
+  <section class="site-map-section">
+    <div class="site-map-left">
+      <p style="font-size:12px; color:#666; max-width: 480px;">
+        Live grid overlay of Site 7-Delta. Each cell represents a 4m × 4m sector.
+        Anomalous temporal bleed detected in B2–B4. Structure signatures mark the primary chamber complex.
+      </p>
+      <div class="map-container">
+        <div class="map-grid" id="site-grid"></div>
+        <div class="map-legend">
+          <div class="legend-item"><div class="legend-swatch" style="background:#1a3a2a; border-color:#00FF88"></div>Excavated</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#2a2000; border-color:#FFD700"></div>Active Dig</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#3a0a00; border-color:#FF3B00"></div>Anomaly</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#1a1a3a; border-color:#6666ff"></div>Structure</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#111; border-color:#333"></div>Unexplored</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-map-right">
+      <h2 style="font-size:20px; letter-spacing:2px; margin-bottom:16px;">FIELD NOTES</h2>
+      <div class="field-notes">
+        <div class="note-entry">
+          <div class="note-date">SOL 2847.1 — 06:32 ZULU</div>
+          Sector D4 ground-penetrating scan returned 11-meter hollow. Probable secondary chamber. Recommending vertical excavation.
+        </div>
+        <div class="note-entry">
+          <div class="note-date">SOL 2846.8 — 22:14 ZULU</div>
+          Artifact XA-019 moved to containment. Magnetic compass deviation now 3.8°. All team members report mild tinnitus near C3–D3 corridor.
+        </div>
+        <div class="note-entry">
+          <div class="note-date">SOL 2846.3 — 14:55 ZULU</div>
+          Dr. Vasquez missing since morning brief. Last GPS ping: B3. Sector sealed pending investigation. Temporal instruments show irregularities.
+        </div>
+        <div class="note-entry">
+          <div class="note-date">SOL 2845.9 — 08:00 ZULU</div>
+          Season IV commenced. Base camp operational. All instruments calibrated. Initial surface survey complete — density anomalies confirmed across 22 sectors.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: TRANSMISSION LOG -->
+  <div class="section-bar">
+    <h2>TRANSMISSION LOG</h2>
+    <div class="bar-line"></div>
+    <span class="bar-num">ENCRYPTED UPLINK // OMEGA CHANNEL</span>
+  </div>
+
+  <section class="transmission">
+    <div class="tx-log">
+      <div class="tx-line"><span class="tx-time">06:31:04Z</span><span class="tx-msg sys">// SESSION OPENED — STATION RELAY 9 CONNECTED</span></div>
+      <div class="tx-line"><span class="tx-time">06:32:17Z</span><span class="tx-msg">SOLARIS → BASE-PRIME: Subsurface chamber confirmed. Dimensions exceed initial estimate. Chamber 7 shows bioluminescent residue on north wall.</span></div>
+      <div class="tx-line"><span class="tx-time">06:44:50Z</span><span class="tx-msg">BASE-PRIME → SOLARIS: Understood. Do not enter Chamber 7 without full hazmat. Relay coordinates to orbital team immediately.</span></div>
+      <div class="tx-line"><span class="tx-time">07:02:33Z</span><span class="tx-msg warn">SOLARIS → BASE-PRIME: Compass deviation now 7.2 degrees. Temporal instruments offline in sectors B2-B4. Something is generating a field we can't measure.</span></div>
+      <div class="tx-line"><span class="tx-time">07:14:08Z</span><span class="tx-msg">BASE-PRIME → SOLARIS: We see it from orbit. Infrared shows a cold spot — approximately 12m × 12m — that is NOT interacting with solar radiation normally.</span></div>
+      <div class="tx-line"><span class="tx-time">07:31:22Z</span><span class="tx-msg alert">!! SOLARIS → BASE-PRIME: Dr. Vasquez just walked back into camp. He says he has been gone 20 minutes. His watch reads 06:42. We need extraction immediately.</span></div>
+      <div class="tx-line"><span class="tx-time">07:31:58Z</span><span class="tx-msg">BASE-PRIME → SOLARIS: Confirmed. Extraction bird en route. ETA 90 minutes. Secure the artifacts and hold position.</span></div>
+      <div class="tx-line"><span class="tx-time">07:32:11Z</span><span class="tx-msg sys tx-typewriter">// AWAITING NEXT TRANSMISSION — UPLINK STABLE</span></div>
+    </div>
+  </section>
+
+  <!-- SECTION: TEAM ROSTER -->
+  <div class="section-bar">
+    <h2>EXPEDITION TEAM</h2>
+    <div class="bar-line"></div>
+    <span class="bar-num">SEASON IV // 5 ASSIGNED</span>
+  </div>
+
+  <section class="roster">
+    <div class="roster-grid">
+      <div class="roster-member">
+        <div class="member-avatar">◎</div>
+        <div class="member-id">TEAM LEAD // XA-T01</div>
+        <div class="member-name">DR. YEVGENIA SOLARIS</div>
+        <div class="member-role">Xenoarchaeologist, Temporal Dynamics</div>
+        <div class="member-status"><span class="dot online"></span>FIELD ACTIVE</div>
+      </div>
+      <div class="roster-member">
+        <div class="member-avatar">◈</div>
+        <div class="member-id">GEOPHYSICS // XA-T02</div>
+        <div class="member-name">DR. MARCUS CHEN</div>
+        <div class="member-role">Subsurface Imaging Specialist</div>
+        <div class="member-status"><span class="dot online"></span>FIELD ACTIVE</div>
+      </div>
+      <div class="roster-member">
+        <div class="member-avatar">▲</div>
+        <div class="member-id">XENOLINGUISTICS // XA-T03</div>
+        <div class="member-name">DR. AMARA VASQUEZ</div>
+        <div class="member-role">Script Analysis &amp; Decipherment</div>
+        <div class="member-status"><span class="dot away"></span>STATUS UNCLEAR</div>
+      </div>
+      <div class="roster-member">
+        <div class="member-avatar">◇</div>
+        <div class="member-id">XENOBIOLOGY // XA-T04</div>
+        <div class="member-name">DR. ORIN PRAKASH</div>
+        <div class="member-role">Biological Trace &amp; Containment</div>
+        <div class="member-status"><span class="dot offline"></span>COMMS OFFLINE</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <div class="footer-logo">XENOARCH:DISPATCH</div>
+      <div style="margin-top:6px">SITE 7-DELTA // OMEGA CLEARANCE // SEASON IV</div>
+    </div>
+    <div class="footer-right">
+      <div>SECURE CHANNEL — ENCRYPTED</div>
+      <div style="margin-top:4px">ALL DATA CLASSIFIED // XENOARCH COUNCIL 2847</div>
+    </div>
+  </footer>
+
+  <script>
+    // ── Generate site map grid ────────────────────────────────────────────
+    const grid = document.getElementById('site-grid');
+    const layout = [
+      // 8 columns x 6 rows
+      // E=excavated, A=active, X=anomaly, S=structure, U=unexplored
+      ['E','E','E','E','U','U','U','U'],
+      ['E','X','X','E','S','S','U','U'],
+      ['E','X','A','E','S','S','U','U'],
+      ['E','E','A','A','E','E','U','U'],
+      ['U','E','E','E','E','U','U','U'],
+      ['U','U','E','E','U','U','U','U'],
+    ];
+    const labels = { E:'', A:'DIG', X:'ANOMALY', S:'STRUCT', U:'' };
+    const classes = { E:'excavated', A:'active', X:'anomaly', S:'structure', U:'unexplored' };
+
+    layout.forEach((row, r) => {
+      row.forEach((type, c) => {
+        const cell = document.createElement('div');
+        cell.className = `map-cell ${classes[type]}`;
+        const colLetter = String.fromCharCode(65 + c);
+        cell.dataset.label = labels[type] ? labels[type] : `${colLetter}${r+1}`;
+        grid.appendChild(cell);
+      });
+    });
+
+    // ── Ticker duplicate for seamless loop ───────────────────────────────
+    // Already duplicated in HTML — just ensure animation plays correctly
+    const tickerInner = document.getElementById('ticker');
+    // Re-measure and set animation duration based on content width
+    requestAnimationFrame(() => {
+      const totalWidth = tickerInner.scrollWidth;
+      const halfWidth = totalWidth / 2;
+      const speed = halfWidth / 80; // px per second
+      tickerInner.style.animationDuration = `${speed}s`;
+    });
+  </script>
+</body>
+</html>
